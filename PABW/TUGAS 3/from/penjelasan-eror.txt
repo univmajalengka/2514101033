@@ -1,0 +1,228 @@
+# DOKUMENTASI DETEKSI DAN PERBAIKAN ERROR
+## TUGAS PROYEK PENGEMBANGAN APLIKASI BERBASIS WEB #3
+
+---
+
+**Nama Mahasiswa** : Guntur  
+**NPM** : 2514101033.  
+**Mata Kuliah** : Pengembangan Aplikasi Berbasis Web  
+**Semester** : 3
+
+---
+
+### 1. ERROR PATH / INCLUDE (DATABASE CONNECTION)
+
+**File** : `from/proses-pendaftaran-2.php`  
+**Jenis Error** : Path Error / Runtime Error
+
+**Kode Awal:**
+```php
+include("database/koneksi.php");
+```
+
+**Pesan Error:**  
+Warning: Failed to open stream: No such file or directory.
+
+**Penyebab:**  
+File `proses-pendaftaran-2.php` berada di dalam folder `from`, sedangkan file `koneksi.php` berada di dalam folder `database`. Alamat pemanggilan file tidak sesuai dengan struktur direktori project.
+
+**Perbaikan:**  
+Mengubah alamat include dengan menambahkan `../` agar dapat mengakses folder database yang berada satu tingkat di atas folder from.
+
+**Kode Baru:**
+```php
+include("../database/koneksi.php");
+```
+
+---
+
+### 2. ERROR PATH (CSS STYLESHEET)
+
+**File** : `from/from.daftar.php`  
+**Jenis Error** : Path Error / HTML Linking Error
+
+**Kode Awal:**
+```html
+<link rel="stylesheet" href="database/koneksi.php">
+```
+
+**Pesan Error:**  
+Tampilan halaman tidak menggunakan CSS atau stylesheet tidak berhasil dimuat.
+
+**Penyebab:**  
+Kesalahan dalam menghubungkan file CSS. Pada kode awal, atribut `href` justru mengarah ke file koneksi database PHP, bukan file stylesheet CSS.
+
+**Perbaikan:**  
+Mengubah alamat stylesheet agar mengarah ke file `style.css` yang berada di dalam folder `css`.
+
+**Kode Baru:**
+```html
+<link rel="stylesheet" href="../css/style.css">
+```
+
+---
+
+### 3. ERROR LOGIC (REDIRECT URL)
+
+**File** : `from/proses-pendaftaran-2.php`  
+**Jenis Error** : Logic Error / Incorrect Redirect Path
+
+**Kode Awal:**
+```php
+header('Location: index.php?status=sukses');
+```
+
+**Pesan Error:**  
+404 Not Found ketika proses pendaftaran berhasil atau gagal.
+
+**Penyebab:**  
+Kode redirect mengarahkan pengguna ke halaman `index.php`, sedangkan halaman formulir yang digunakan dalam project ini bernama `from.daftar.php` dan berada di dalam folder `from`.
+
+**Perbaikan:**  
+Mengubah alamat redirect agar kembali ke halaman formulir yang benar.
+
+**Kode Baru:**
+```php
+header("Location: from.daftar.php?status=sukses");
+exit;
+```
+
+Untuk kondisi gagal:
+```php
+header("Location: from.daftar.php?status=gagal");
+exit;
+```
+
+---
+
+### 4. ERROR DIRECTORY / FILE LOCATION (HALAMAN TIDAK MUNCUL)
+
+**File** : Folder utama `TUGAS 3`  
+**Jenis Error** : Directory Index / Incorrect URL Access
+
+**Pesan Error:**  
+Browser menampilkan halaman `Index of /PABW/PABW/TUGAS 3` yang hanya berisi daftar folder, bukan halaman formulir pendaftaran.
+
+**Penyebab:**  
+File halaman formulir tidak berada langsung di folder utama `TUGAS 3`, melainkan berada di dalam folder `from`. Ketika folder utama dibuka, Apache tidak menemukan file index sebagai halaman utama.
+
+**Perbaikan:**  
+Mengakses file formulir secara langsung melalui alamat URL sesuai lokasi file di dalam folder `from`.
+
+**URL Baru:**
+```text
+http://localhost/PABW/PABW/TUGAS%203/from/from.daftar.php
+```
+
+---
+
+### 5. ERROR STRUKTUR DIREKTORI (PEMISAHAN FOLDER)
+
+**File** : Seluruh file project `TUGAS 3`  
+**Jenis Error** : Directory Structure / File Path Error
+
+**Pesan Error:**  
+Beberapa file tidak dapat dipanggil ketika project dijalankan melalui browser.
+
+**Penyebab:**  
+Project menggunakan pemisahan file ke dalam beberapa folder, yaitu `css`, `database`, dan `from`. Pemanggilan file harus disesuaikan dengan posisi masing-masing file. Selain itu, file yang diedit di VS Code harus berada pada lokasi project yang sama dengan folder yang dijalankan oleh XAMPP.
+
+**Perbaikan:**  
+Memastikan seluruh file berada dalam satu struktur project yang benar dan menggunakan alamat relatif sesuai lokasi direktori.
+
+**Struktur Folder Setelah Perbaikan:**
+```text
+TUGAS 3/
+│
+├── css/
+│   └── style.css
+│
+├── database/
+│   └── koneksi.php
+│
+├── from/
+│   ├── from.daftar.php
+│   └── proses-pendaftaran-2.php
+│
+└── README.md
+```
+
+---
+
+### 6. ERROR RUNTIME (DATABASE CONNECTION)
+
+**File** : `database/koneksi.php`  
+**Jenis Error** : Runtime Error / Database Connection Error
+
+**Kode Awal:**
+```php
+$password = "12345";
+```
+
+**Pesan Error:**  
+Warning: mysqli_connect(): (HY000/1045): Access denied for user 'root'@'localhost'.
+
+**Penyebab:**  
+Password yang digunakan pada konfigurasi koneksi database tidak sesuai dengan pengaturan MySQL lokal di XAMPP.
+
+**Perbaikan:**  
+Menyesuaikan konfigurasi password dengan pengaturan MySQL lokal yang menggunakan password kosong.
+
+**Kode Baru:**
+```php
+$password = "";
+```
+
+---
+
+### 7. SECURITY VULNERABILITY (SQL INJECTION)
+
+**File** : `from/proses-pendaftaran-2.php`  
+**Jenis Error** : Security Flaw / Poor Practice
+
+**Kode Awal:**
+```php
+$sql = "INSERT INTO calon_siswa
+(nama, alamat, jenis_kelamin, agama, sekolah_asal)
+VALUES ('$nama', '$alamat', '$jk', '$agama', '$sekolah')";
+
+$query = mysqli_query($db, $sql);
+```
+
+**Penyebab:**  
+Penggunaan variabel secara langsung di dalam perintah SQL dapat menyebabkan celah keamanan SQL Injection apabila data masukan tidak ditangani dengan benar.
+
+**Perbaikan:**  
+Menggunakan Prepared Statements untuk memisahkan perintah SQL dengan data yang dimasukkan oleh pengguna.
+
+**Kode Baru:**
+```php
+$sql = "INSERT INTO calon_siswa
+(nama, alamat, jenis_kelamin, agama, sekolah_asal)
+VALUES (?, ?, ?, ?, ?)";
+
+$stmt = mysqli_prepare($db, $sql);
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "sssss",
+    $nama,
+    $alamat,
+    $jk,
+    $agama,
+    $sekolah
+);
+
+$execute = mysqli_stmt_execute($stmt);
+```
+
+---
+
+## KESIMPULAN
+
+Berdasarkan proses pembuatan dan perbaikan project pendaftaran siswa baru, ditemukan beberapa kesalahan yang berkaitan dengan pemanggilan file, struktur direktori, koneksi database, alamat redirect, serta keamanan dalam proses penyimpanan data.
+
+Perbaikan dilakukan dengan menyesuaikan alamat file berdasarkan struktur folder, memperbaiki konfigurasi koneksi database, mengarahkan proses redirect ke halaman yang benar, serta menerapkan Prepared Statements untuk meningkatkan keamanan query database.
+
+Setelah dilakukan perbaikan, project diharapkan dapat menampilkan formulir pendaftaran, menghubungkan aplikasi dengan database MySQL, dan menyimpan data calon siswa sesuai dengan input yang diberikan pengguna.
+
